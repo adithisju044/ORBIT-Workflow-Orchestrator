@@ -1,0 +1,101 @@
+
+{% load static %}
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">O</div>
+        <h2>ORBIT</h2>
+    </div>
+
+    <p class="nav-heading">WORKSPACE</p>
+
+    <nav>
+        <a href="/" class="nav-link
+            {% if request.path == '/' %}active{% endif %}">
+            ▦ Overview
+        </a>
+
+        <a href="{% url 'workflows:list' %}" class="nav-link
+            {% if request.resolver_match.url_name == 'list' or request.resolver_match.url_name == 'detail' or request.resolver_match.url_name == 'create' or request.resolver_match.url_name == 'edit' or request.resolver_match.url_name == 'step_create' or request.resolver_match.url_name == 'run' %}active{% endif %}">
+            ◇ Workflows
+        </a>
+
+        <a href="{% url 'workflows:section' section='tasks' %}"
+           class="nav-link
+           {% if request.resolver_match.kwargs.section == 'tasks' %}active{% endif %}">
+            ☷ My Tasks
+        </a>
+
+        <a href="{% url 'workflows:approval_list' %}"
+           class="nav-link
+           {% if request.resolver_match.url_name == 'approval_list' or request.resolver_match.url_name == 'approval_decide' %}active{% endif %}">
+            ✓ Approvals
+        </a>
+
+        <a href="{% url 'workflows:notification_list' %}"
+           class="nav-link
+           {% if request.resolver_match.url_name == 'notification_list' or request.resolver_match.url_name == 'notification_read' %}active{% endif %}">
+            ♧ Notifications
+
+            {% if unread_notifications_count %}
+                <span style="
+                    float: right;
+                    background: #765b7e;
+                    color: white;
+                    border-radius: 12px;
+                    padding: 2px 8px;
+                    font-size: 11px;
+                ">
+                    {{ unread_notifications_count }}
+                </span>
+            {% endif %}
+        </a>
+
+        <a href="{% url 'workflows:section' section='executions' %}"
+           class="nav-link
+           {% if request.resolver_match.kwargs.section == 'executions' or request.resolver_match.url_name == 'execution_detail' %}active{% endif %}">
+            ◷ Executions
+        </a>
+    </nav>
+
+    <p class="nav-heading">MANAGE</p>
+
+    <nav>
+        <a href="{% url 'workflows:section' section='team' %}"
+           class="nav-link
+           {% if request.resolver_match.kwargs.section == 'team' %}active{% endif %}">
+            ♧ Team
+        </a>
+
+        <a href="{% url 'analytics' %}" class="nav-link">
+            ▥ Analytics
+        </a>
+
+        <a href="{% url 'workflows:section' section='settings' %}"
+           class="nav-link
+           {% if request.resolver_match.kwargs.section == 'settings' %}active{% endif %}">
+            ⚙ Settings
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="profile-avatar">
+            {{ request.user.username|first|upper }}
+        </div>
+
+        <div>
+            <strong>{{ request.user.username|title }}</strong>
+            <small>
+                {% if request.user.is_superuser %}
+                    Administrator
+                {% elif request.user.is_staff %}
+                    Staff member
+                {% else %}
+                    Workspace member
+                {% endif %}
+            </small>
+        </div>
+    </div>
+
+</aside>

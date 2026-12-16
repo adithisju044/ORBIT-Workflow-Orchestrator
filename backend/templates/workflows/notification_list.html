@@ -1,0 +1,249 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT | Notifications</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .notification-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 25px 0;
+        }
+
+        .notification-stat,
+        .notification-panel {
+            background: white;
+            border: 1px solid #e9e3ed;
+            border-radius: 8px;
+            padding: 22px;
+        }
+
+        .notification-stat span {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .notification-stat h2 {
+            color: #594c68;
+            font-size: 30px;
+            margin: 10px 0 0;
+        }
+
+        .notification-heading {
+            margin-bottom: 20px;
+        }
+
+        .notification-item {
+            padding: 20px;
+            border: 1px solid #e9e3ed;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            background: white;
+        }
+
+        .notification-item.unread {
+            background: #f7f2fa;
+            border-left: 4px solid #765b7e;
+        }
+
+        .notification-item h3 {
+            margin: 0 0 8px;
+            color: #594c68;
+            font-size: 16px;
+        }
+
+        .notification-item p {
+            margin: 0 0 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .notification-date {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .notification-badge {
+            display: inline-block;
+            background: #765b7e;
+            color: white;
+            padding: 5px 9px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+
+        .notification-button {
+            background: #765b7e;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .notification-button:hover {
+            background: #594568;
+        }
+
+        .notification-view-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #765b7e;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .notification-empty {
+            text-align: center;
+            padding: 55px 20px;
+            color: #888;
+        }
+
+        .notification-messages {
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            background: #e9f3ec;
+            color: #416b4b;
+            border-radius: 5px;
+        }
+
+        @media(max-width: 600px) {
+            .notification-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .notification-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-layout">
+
+    {% include "partials/sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">WORKSPACE / NOTIFICATIONS</span>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="date-label">ORBIT Workspace</span>
+                <a href="/admin/" class="admin-link">Admin</a>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">WORKSPACE UPDATES</p>
+                <h1>Notifications</h1>
+                <p class="welcome-subtitle">
+                    Stay updated on your tasks, approvals and workflow activities.
+                </p>
+            </div>
+        </section>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="notification-messages">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <section class="notification-stats">
+
+            <div class="notification-stat">
+                <span>Total notifications</span>
+                <h2>{{ notifications.count }}</h2>
+            </div>
+
+            <div class="notification-stat">
+                <span>Unread notifications</span>
+                <h2>{{ unread_count }}</h2>
+            </div>
+
+        </section>
+
+        <section class="notification-panel">
+
+            <div class="notification-heading">
+                <h2>Recent activity</h2>
+                <p class="welcome-subtitle">
+                    Your latest workspace notifications.
+                </p>
+            </div>
+
+            {% for notification in notifications %}
+
+                <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+
+                    <div>
+                        <h3>
+                            {{ notification.title }}
+
+                            {% if not notification.is_read %}
+                                <span class="notification-badge">NEW</span>
+                            {% endif %}
+                        </h3>
+
+                        <p>{{ notification.message }}</p>
+
+                        <span class="notification-date">
+                            {{ notification.created_at|date:"d M Y, h:i A" }}
+                        </span>
+
+                        {% if notification.related_url %}
+                            <br>
+                            <a href="{{ notification.related_url }}"
+                               class="notification-view-link">
+                                View details
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    {% if not notification.is_read %}
+                        <form method="POST"
+                              action="{% url 'workflows:notification_read' notification.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="notification-button">
+                                Mark as read
+                            </button>
+                        </form>
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+
+                <div class="notification-empty">
+                    <h2>You're all caught up!</h2>
+                    <p>No notifications available right now.</p>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+</div>
+</body>
+</html>

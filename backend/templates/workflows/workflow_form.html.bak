@@ -1,0 +1,88 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT | {{ page_title }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">O</div>
+            <h2>ORBIT</h2>
+        </div>
+
+        <p class="nav-heading">WORKSPACE</p>
+        <nav>
+            <a href="/" class="nav-link">▦ Overview</a>
+            <a href="{% url 'workflows:list' %}" class="nav-link active">◇ Workflows</a>
+            <a href="#" class="nav-link">☷ My Tasks</a>
+            <a href="#" class="nav-link">✓ Approvals</a>
+            <a href="#" class="nav-link">◷ Executions</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <span class="breadcrumb">WORKSPACE / WORKFLOWS / {{ page_title|upper }}</span>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">AUTOMATION BUILDER</p>
+                <h1>{{ page_title }}</h1>
+                <p class="welcome-subtitle">
+                    Define the basic details of your workflow.
+                </p>
+            </div>
+        </section>
+
+        <section class="panel workflow-form-panel">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="form-field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <div class="form-buttons">
+                    <button type="submit" class="primary-button">
+                        Save workflow
+                    </button>
+
+                    <a href="{% url 'workflows:list' %}" class="cancel-button">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

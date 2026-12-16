@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT | Login</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #f5f3fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .login-card {
+            width: min(400px, 92%);
+            padding: 36px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px #29204a12;
+        }
+
+        h1 { color: #554b79; margin-bottom: 8px; }
+        p { color: #777; }
+
+        label {
+            display: block;
+            margin-top: 18px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ddd8e9;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 24px;
+            border: 0;
+            border-radius: 7px;
+            background: #8173b5;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .error { color: #c0395b; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>ORBIT</h1>
+        <p>Sign in to your workflow workspace.</p>
+
+        {% if form.errors %}
+            <p class="error">Invalid username or password.</p>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <label>Username</label>
+            <input type="text" name="username" required autofocus>
+
+            <label>Password</label>
+            <input type="password" name="password" required>
+
+            <button type="submit">Sign In</button>
+        </form>
+    </div>
+</body>
+</html>

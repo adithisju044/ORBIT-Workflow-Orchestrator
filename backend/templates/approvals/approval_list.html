@@ -1,0 +1,426 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT | Approvals</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 35px 0;
+        }
+
+        .page-header p {
+            color: #777;
+            margin-top: 8px;
+        }
+
+        .approval-count {
+            background: #e6dff3;
+            color: #59445e;
+            padding: 12px 18px;
+            font-weight: 700;
+        }
+
+        .approval-card {
+            background: white;
+            border: 1px solid #e7e0e6;
+            padding: 26px;
+            margin-bottom: 20px;
+        }
+
+        .approval-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .approval-header h3 {
+            margin-bottom: 7px;
+        }
+
+        .muted {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .pending-badge {
+            background: #fff0d2;
+            color: #89601b;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .request-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin: 20px 0;
+        }
+
+        .detail-item {
+            background: #f7f3f8;
+            padding: 15px;
+            min-width: 0;
+        }
+
+        .detail-item span {
+            display: block;
+            color: #777;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .detail-item strong {
+            color: #493c4d;
+            overflow-wrap: anywhere;
+        }
+
+        .purpose-box {
+            background: #faf8fb;
+            border-left: 3px solid #76536f;
+            padding: 16px;
+            margin: 18px 0;
+        }
+
+        .comments-label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 18px 0 8px;
+        }
+
+        .comments-input {
+            width: 100%;
+            min-height: 85px;
+            padding: 12px;
+            border: 1px solid #ddd3df;
+            border-radius: 4px;
+            font: inherit;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .decision-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .decision-button {
+            border: none;
+            padding: 12px 20px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .approve-button {
+            background: #e2f1e6;
+            color: #28623d;
+        }
+
+        .approve-button:hover {
+            background: #cfe7d5;
+        }
+
+        .reject-button {
+            background: #f8e5e7;
+            color: #963d48;
+        }
+
+        .reject-button:hover {
+            background: #efd0d4;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            color: #777;
+            background: white;
+            border: 1px solid #e7e0e6;
+        }
+
+        .empty-state h3 {
+            color: #59445e;
+            margin-bottom: 10px;
+        }
+
+        .history-card {
+            background: white;
+            border: 1px solid #e7e0e6;
+            padding: 24px;
+            margin-top: 28px;
+        }
+
+        .history-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 16px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-status {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .history-status.approved {
+            color: #28623d;
+        }
+
+        .history-status.rejected {
+            color: #963d48;
+        }
+
+        .message-banner {
+            padding: 14px 18px;
+            margin: 15px 0;
+            background: #e6f1e9;
+            border: 1px solid #c9dfcf;
+            color: #355c40;
+        }
+
+        .message-banner.error {
+            background: #f8e8e9;
+            border-color: #edc9cc;
+            color: #963d48;
+        }
+
+        @media(max-width: 700px) {
+            .request-details {
+                grid-template-columns: 1fr;
+            }
+
+            .approval-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    {% include "partials/sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <span class="breadcrumb">WORKSPACE / APPROVALS</span>
+            <a href="/admin/" class="admin-link">Admin</a>
+        </header>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message-banner {% if message.tags == 'error' %}error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <section class="page-header">
+
+            <div>
+                <p class="eyebrow">MANAGER WORKSPACE</p>
+                <h1>Approvals</h1>
+                <p>Review purchase requests and record your decisions.</p>
+            </div>
+
+            <div class="approval-count">
+                {{ pending_count }} PENDING
+            </div>
+
+        </section>
+
+        <section>
+
+            <h2 style="margin-bottom:20px;">Pending requests</h2>
+
+            {% for approval in approvals %}
+
+                <article class="approval-card">
+
+                    <div class="approval-header">
+
+                        <div>
+                            <h3>
+                                {{ approval.execution.input_data.request_title|default:approval.execution.workflow.name }}
+                            </h3>
+
+                            <p class="muted">
+                                {{ approval.execution.workflow.name }}
+                                · Execution #{{ approval.execution.pk }}
+                            </p>
+
+                            <p class="muted">
+                                Submitted {{ approval.created_at|date:"d M Y, h:i A" }}
+                            </p>
+                        </div>
+
+                        <span class="pending-badge">PENDING APPROVAL</span>
+
+                    </div>
+
+                    <div class="request-details">
+
+                        <div class="detail-item">
+                            <span>Estimated cost</span>
+                            <strong>
+                                {{ approval.execution.input_data.estimated_cost|default:"Not provided" }}
+                            </strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Department</span>
+                            <strong>
+                                {{ approval.execution.input_data.department|default:"Not provided" }}
+                            </strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Requested by</span>
+                            <strong>
+                                {{ approval.execution.input_data.requested_by|default:approval.execution.initiated_by.username }}
+                            </strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Assigned manager</span>
+                            <strong>
+                                {% if approval.assigned_to %}
+                                    {{ approval.assigned_to.username }}
+                                {% else %}
+                                    Available to authorized managers
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="purpose-box">
+                        <strong>Purpose of purchase</strong>
+                        <p style="margin-top:8px;">
+                            {{ approval.execution.input_data.purpose|default:"No purpose provided." }}
+                        </p>
+                    </div>
+
+                    <form method="POST"
+                          action="{% url 'workflows:approval_decide' approval.pk %}">
+
+                        {% csrf_token %}
+
+                        <label class="comments-label" for="comments-{{ approval.pk }}">
+                            Manager comments
+                        </label>
+
+                        <textarea
+                            class="comments-input"
+                            id="comments-{{ approval.pk }}"
+                            name="comments"
+                            placeholder="Add a comment about your decision..."></textarea>
+
+                        <div class="decision-actions">
+
+                            <button
+                                type="submit"
+                                name="decision"
+                                value="approved"
+                                class="decision-button approve-button"
+                                onclick="return confirm('Approve this purchase request?');">
+                                ✓ APPROVE REQUEST
+                            </button>
+
+                            <button
+                                type="submit"
+                                name="decision"
+                                value="rejected"
+                                class="decision-button reject-button"
+                                onclick="return confirm('Reject this purchase request?');">
+                                ✕ REJECT REQUEST
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </article>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <h3>No pending approvals</h3>
+                    <p>There are currently no approval requests assigned to you.</p>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+        <section class="history-card">
+
+            <h2>Recent decisions</h2>
+
+            {% for approval in recent_approvals %}
+
+                <div class="history-row">
+
+                    <div>
+                        <strong>
+                            {{ approval.execution.workflow.name }}
+                        </strong>
+
+                        <p class="muted">
+                            Execution #{{ approval.execution.pk }}
+                            · {{ approval.decided_at|date:"d M Y, h:i A" }}
+                        </p>
+
+                        <p class="muted">
+                            Manager:
+                            {% if approval.assigned_to %}
+                                {{ approval.assigned_to.username }}
+                            {% else %}
+                                {{ request.user.username }}
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <span class="history-status {{ approval.status }}">
+                        {{ approval.get_status_display }}
+                    </span>
+
+                </div>
+
+            {% empty %}
+
+                <p class="muted" style="margin-top:15px;">
+                    No decisions have been recorded yet.
+                </p>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

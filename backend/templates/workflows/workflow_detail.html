@@ -1,0 +1,475 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT | {{ workflow.name }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 35px 0;
+        }
+
+        .detail-card {
+            background: white;
+            padding: 28px;
+            border: 1px solid #e7e0e6;
+            margin-bottom: 24px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 24px;
+        }
+
+        .detail-stat {
+            padding: 20px;
+            background: #f3edf5;
+        }
+
+        .detail-stat span {
+            display: block;
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 18px;
+            padding: 22px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .step-number {
+            min-width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: #e6dff3;
+            color: #59445e;
+            font-weight: bold;
+        }
+
+        .step-description {
+            color: #777;
+            margin-top: 6px;
+        }
+
+        .detail-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .detail-actions a {
+            text-decoration: none;
+        }
+
+        .run-button {
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            background: #76536f !important;
+            color: white !important;
+            border: none !important;
+            padding: 14px 22px !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .run-button:hover {
+            background: #60415a !important;
+        }
+
+        .add-step-button {
+            display: inline-block;
+            background: #e6dff3;
+            color: #59445e !important;
+            padding: 14px 20px;
+            font-weight: 600;
+            border-radius: 4px;
+        }
+
+        .edit-button {
+            color: #76536f !important;
+            font-weight: 600;
+            padding: 12px;
+        }
+
+        .workflow-status {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #e6dff3;
+            color: #59445e;
+            font-size: 13px;
+        }
+
+        .execution-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 18px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .execution-row a {
+            color: #76536f;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .message-banner {
+            padding: 14px 18px;
+            margin: 15px 0;
+            background: #e6f1e9;
+            border: 1px solid #c9dfcf;
+            color: #355c40;
+        }
+
+        .message-banner.error {
+            background: #f8e8e9;
+            border-color: #edc9cc;
+            color: #963d48;
+        }
+
+        .back-link {
+            color: #76536f;
+            text-decoration: none;
+        }
+
+        .request-form {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #59445e;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd3df;
+            border-radius: 4px;
+            font: inherit;
+            box-sizing: border-box;
+            background: #fff;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #76536f;
+        }
+
+        @media(max-width: 700px) {
+            .detail-grid,
+            .request-form {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-card {
+                padding: 20px;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    {% include "partials/sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <span class="breadcrumb">
+                WORKSPACE / WORKFLOWS / DETAILS
+            </span>
+            <a href="/admin/" class="admin-link">Admin</a>
+        </header>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message-banner {% if message.tags == 'error' %}error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <section class="detail-header">
+
+            <div>
+                <p class="eyebrow">WORKFLOW OVERVIEW</p>
+                <h1>{{ workflow.name }}</h1>
+
+                <p class="welcome-subtitle">
+                    {{ workflow.description|default:"No description provided." }}
+                </p>
+            </div>
+
+            <div class="detail-actions">
+
+                <a href="{% url 'workflows:step_create' workflow.pk %}"
+                   class="add-step-button">
+                    + ADD STEP
+                </a>
+
+                <a href="{% url 'workflows:edit' workflow.pk %}"
+                   class="edit-button">
+                    EDIT
+                </a>
+
+            </div>
+
+        </section>
+
+        <section class="detail-card">
+
+            <h3>Workflow information</h3>
+
+            <div class="detail-grid">
+
+                <div class="detail-stat">
+                    <span>Trigger type</span>
+                    <strong>{{ workflow.get_trigger_type_display }}</strong>
+                </div>
+
+                <div class="detail-stat">
+                    <span>Status</span>
+                    <strong>{{ workflow.get_status_display }}</strong>
+                </div>
+
+                <div class="detail-stat">
+                    <span>Total steps</span>
+                    <strong>{{ steps.count }}</strong>
+                </div>
+
+            </div>
+
+            <p style="margin-top:24px;">
+                <strong>Created by:</strong>
+                {{ workflow.created_by.username }}
+            </p>
+
+            <p>
+                <strong>Created:</strong>
+                {{ workflow.created_at|date:"d M Y, h:i A" }}
+            </p>
+
+        </section>
+
+        <section class="detail-card">
+
+            <h3>Submit a purchase request</h3>
+
+            <p class="welcome-subtitle">
+                Enter the purchase details below to start this workflow.
+            </p>
+
+            <form method="POST"
+                  action="{% url 'workflows:run' workflow.pk %}"
+                  class="request-form">
+
+                {% csrf_token %}
+
+                <div class="form-group full-width">
+                    <label for="request_title">Request title</label>
+                    <input type="text"
+                           id="request_title"
+                           name="request_title"
+                           placeholder="e.g. Laptop Purchase"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="estimated_cost">Estimated cost</label>
+                    <input type="number"
+                           id="estimated_cost"
+                           name="estimated_cost"
+                           min="0"
+                           step="0.01"
+                           placeholder="15000"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <input type="text"
+                           id="department"
+                           name="department"
+                           placeholder="e.g. IT"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="requested_by">Requested by</label>
+                    <input type="text"
+                           id="requested_by"
+                           name="requested_by"
+                           value="{{ request.user.username }}"
+                           required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="purpose">Purpose of purchase</label>
+                    <textarea id="purpose"
+                              name="purpose"
+                              rows="4"
+                              placeholder="Explain why this purchase is required."
+                              required></textarea>
+                </div>
+
+                <div class="form-group full-width">
+
+                    <button type="submit" class="run-button">
+                        ▶ RUN WORKFLOW
+                    </button>
+
+                    {% if workflow.status != "active" %}
+                        <small style="color:#a34e58;">
+                            Note: This workflow is not Active. The server will
+                            only execute active workflows.
+                        </small>
+                    {% endif %}
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <section class="detail-card">
+
+            <h3>Workflow sequence</h3>
+
+            <p class="welcome-subtitle">
+                The actions configured for this workflow, in execution order.
+            </p>
+
+            {% for step in steps %}
+
+                <div class="step-item">
+
+                    <div class="step-number">
+                        {{ forloop.counter }}
+                    </div>
+
+                    <div>
+                        <strong>{{ step.name }}</strong>
+
+                        <p class="step-description">
+                            {{ step.description|default:"No description provided." }}
+                        </p>
+
+                        <small>
+                            {{ step.get_action_type_display }}
+
+                            {% if not step.is_active %}
+                                · Inactive
+                            {% endif %}
+                        </small>
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <p>No steps have been added to this workflow yet.</p>
+
+                <a href="{% url 'workflows:step_create' workflow.pk %}"
+                   class="add-step-button">
+                    + ADD FIRST STEP
+                </a>
+
+            {% endfor %}
+
+        </section>
+
+        <section class="detail-card">
+
+            <h3>Recent executions</h3>
+
+            <p class="welcome-subtitle">
+                Monitor previous workflow runs and their results.
+            </p>
+
+            {% for execution in executions %}
+
+                <div class="execution-row">
+
+                    <div>
+                        <strong>Execution #{{ execution.pk }}</strong>
+
+                        <p class="step-description">
+                            {{ execution.created_at|date:"d M Y, h:i A" }}
+                        </p>
+
+                        <span class="workflow-status">
+                            {{ execution.get_status_display }}
+                        </span>
+                    </div>
+
+                    <a href="{% url 'workflows:execution_detail' execution.pk %}">
+                        View details →
+                    </a>
+
+                </div>
+
+            {% empty %}
+
+                <p>No executions yet.</p>
+
+                <p class="step-description">
+                    Run this workflow to see its execution history here.
+                </p>
+
+            {% endfor %}
+
+        </section>
+
+        <a href="{% url 'workflows:list' %}" class="back-link">
+            ← Back to workflows
+        </a>
+
+    </main>
+
+</div>
+
+</body>
+</html>

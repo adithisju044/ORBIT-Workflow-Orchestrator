@@ -1,0 +1,153 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ORBIT | Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    {% include "partials/sidebar.html" %}
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">WORKSPACE / OVERVIEW</span>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="date-label">ORBIT Workspace</span>
+                <a href="/admin/" class="admin-link">Admin</a>
+            </div>
+        </header>
+
+
+        <section class="welcome-section">
+
+            <div>
+                <p class="eyebrow">YOUR WORKSPACE</p>
+                <h1>Good morning, {{ request.user.username|title }}.</h1>
+                <p class="welcome-subtitle">
+                    Here's what's happening across your workflows today.
+                </p>
+            </div>
+
+            <button class="primary-button">
+                + Create workflow
+            </button>
+
+        </section>
+
+
+        <section class="metrics-grid">
+
+            <div class="metric-card pink">
+                <span class="metric-label">Active workflows</span>
+                <h2>{{ active_workflows }}</h2>
+                <span class="metric-note">Currently running</span>
+            </div>
+
+            <div class="metric-card blue">
+                <span class="metric-label">Executions today</span>
+                <h2>{{ executions_today }}</h2>
+                <span class="metric-note">Today's activity</span>
+            </div>
+
+            <div class="metric-card lavender">
+                <span class="metric-label">Pending approvals</span>
+                <h2>{{ pending_approvals }}</h2>
+                <span class="metric-note">Awaiting review</span>
+            </div>
+
+            <div class="metric-card rose">
+                <span class="metric-label">Success rate</span>
+                <h2>{{ success_rate }}%</h2>
+                <span class="metric-note">Execution performance</span>
+            </div>
+
+        </section>
+
+
+        <section class="content-grid">
+
+            <div class="panel activity-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent activity</h3>
+                        <p>Latest workflow events</p>
+                    </div>
+
+                    <a href="#" class="view-link">View all</a>
+                </div>
+
+                <div class="activity-row">
+                    <div class="activity-icon success">✓</div>
+                    <div class="activity-details">
+                        <strong>Invoice approval completed</strong>
+                        <span>Procurement workflow</span>
+                    </div>
+                    <span class="status completed">Completed</span>
+                </div>
+
+                <div class="activity-row">
+                    <div class="activity-icon waiting">◷</div>
+                    <div class="activity-details">
+                        <strong>Employee approval pending</strong>
+                        <span>HR onboarding workflow</span>
+                    </div>
+                    <span class="status pending">Pending</span>
+                </div>
+
+                <div class="activity-row">
+                    <div class="activity-icon info">↗</div>
+                    <div class="activity-details">
+                        <strong>Customer complaint assigned</strong>
+                        <span>Customer support workflow</span>
+                    </div>
+                    <span class="status running">Running</span>
+                </div>
+
+            </div>
+
+
+            <div class="panel quick-panel">
+
+                <h3>Quick actions</h3>
+                <p>Manage your workflow operations.</p>
+
+                <button class="quick-action">
+                    <span>＋</span>
+                    Create a workflow
+                </button>
+
+                <button class="quick-action">
+                    <span>☷</span>
+                    View executions
+                </button>
+
+                <button class="quick-action">
+                    <span>✓</span>
+                    Review approvals
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT | Create Task</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .task-form-panel {
+            max-width: 850px;
+            background: white;
+            padding: 30px;
+            border: 1px solid #e9e3ed;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+
+        .task-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .task-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .task-field.full { grid-column: 1 / -1; }
+
+        .task-field label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #51465c;
+        }
+
+        .task-field input,
+        .task-field select,
+        .task-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #ded7e5;
+            border-radius: 5px;
+            font: inherit;
+            background: #fff;
+        }
+
+        .task-field textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .task-form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .task-submit {
+            background: #765b7e;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .task-cancel {
+            background: #eeeaf2;
+            color: #51465c;
+            text-decoration: none;
+            padding: 13px 22px;
+            border-radius: 5px;
+        }
+
+        @media(max-width: 650px) {
+            .task-form-grid { grid-template-columns: 1fr; }
+            .task-field.full { grid-column: auto; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-layout">
+
+    {% include "partials/sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">WORKSPACE / TASKS / CREATE</span>
+            </div>
+            <div class="topbar-actions">
+                <span class="date-label">ORBIT Workspace</span>
+                <a href="/admin/" class="admin-link">Admin</a>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">TASK MANAGEMENT</p>
+                <h1>Create a task</h1>
+                <p class="welcome-subtitle">
+                    Assign work and define its priority and deadline.
+                </p>
+            </div>
+        </section>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <section class="task-form-panel">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="task-form-grid">
+
+                    <div class="task-field full">
+                        <label for="title">Task title *</label>
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            placeholder="e.g. Prepare monthly report"
+                            maxlength="200"
+                            required
+                        >
+                    </div>
+
+                    <div class="task-field full">
+                        <label for="description">Description</label>
+                        <textarea
+                            id="description"
+                            name="description"
+                            placeholder="Describe the task and expected outcome..."
+                        ></textarea>
+                    </div>
+
+                    <div class="task-field">
+                        <label for="assigned_to">Assign to</label>
+                        <select id="assigned_to" name="assigned_to">
+                            <option value="">Unassigned</option>
+                            {% for member in team_members %}
+                            <option value="{{ member.id }}">
+                                {{ member.username }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="task-field">
+                        <label for="priority">Priority</label>
+                        <select id="priority" name="priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+
+                    <div class="task-field">
+                        <label for="due_date">Due date</label>
+                        <input
+                            type="date"
+                            id="due_date"
+                            name="due_date"
+                        >
+                    </div>
+
+                </div>
+
+                <div class="task-form-actions">
+                    <button type="submit" class="task-submit">
+                        Create Task
+                    </button>
+
+                    <a href="{% url 'workflows:task_list' %}"
+                       class="task-cancel">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+</div>
+</body>
+</html>

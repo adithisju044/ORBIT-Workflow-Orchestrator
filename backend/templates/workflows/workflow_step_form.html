@@ -1,0 +1,165 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT | Add Workflow Step</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .step-form-panel {
+            background: #fff;
+            border: 1px solid #e7e0e6;
+            padding: 32px;
+            max-width: 850px;
+            margin-top: 28px;
+        }
+        .step-form-panel label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 9px;
+            color: #403744;
+        }
+        .step-form-panel input:not([type="checkbox"]),
+        .step-form-panel textarea,
+        .step-form-panel select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dcd5dc;
+            background: #fff;
+            font: inherit;
+            margin-bottom: 23px;
+            box-sizing: border-box;
+        }
+        .step-form-panel input:focus,
+        .step-form-panel textarea:focus,
+        .step-form-panel select:focus {
+            outline: 2px solid #d9c4df;
+            border-color: #896b88;
+        }
+        .form-help {
+            display: block;
+            color: #827985;
+            font-size: 13px;
+            margin-top: -15px;
+            margin-bottom: 22px;
+        }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .checkbox-row label {
+            margin: 0;
+        }
+        .form-error {
+            color: #a33b4b;
+            font-size: 13px;
+            margin-top: -18px;
+            margin-bottom: 18px;
+        }
+        .form-actions {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-top: 12px;
+        }
+        .cancel-link {
+            color: #76536f;
+            text-decoration: none;
+        }
+        @media(max-width: 650px) {
+            .step-form-panel { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+
+    {% include "partials/sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <span class="breadcrumb">WORKSPACE / WORKFLOWS / ADD STEP</span>
+            <a href="/admin/" class="admin-link">Admin</a>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">AUTOMATION BUILDER</p>
+                <h1>Add workflow step</h1>
+                <p class="welcome-subtitle">
+                    Configure an action in {{ workflow.name }}.
+                </p>
+            </div>
+        </section>
+
+        <section class="step-form-panel">
+            <h3>Step configuration</h3>
+            <p class="welcome-subtitle">
+                Define what this step should do and where it belongs in the workflow.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-error">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <label for="{{ form.name.id_for_label }}">Step name</label>
+                {{ form.name }}
+                {% for error in form.name.errors %}
+                    <div class="form-error">{{ error }}</div>
+                {% endfor %}
+
+                <label for="{{ form.description.id_for_label }}">Description</label>
+                {{ form.description }}
+
+                <label for="{{ form.action_type.id_for_label }}">Action type</label>
+                {{ form.action_type }}
+                {% for error in form.action_type.errors %}
+                    <div class="form-error">{{ error }}</div>
+                {% endfor %}
+
+                <label for="{{ form.position.id_for_label }}">Execution position</label>
+                {{ form.position }}
+                <small class="form-help">
+                    Enter the order in which this step should execute.
+                </small>
+                {% for error in form.position.errors %}
+                    <div class="form-error">{{ error }}</div>
+                {% endfor %}
+
+                <label for="{{ form.configuration.id_for_label }}">Configuration (JSON)</label>
+                {{ form.configuration }}
+                <small class="form-help">
+                    Enter valid JSON settings for this action. Use {} if no settings are needed.
+                </small>
+                {% for error in form.configuration.errors %}
+                    <div class="form-error">{{ error }}</div>
+                {% endfor %}
+
+                <div class="checkbox-row">
+                    {{ form.is_active }}
+                    <label for="{{ form.is_active.id_for_label }}">Step is active</label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="primary-button">
+                        Save workflow step
+                    </button>
+                    <a href="{% url 'workflows:detail' workflow.pk %}" class="cancel-link">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </section>
+
+    </main>
+</div>
+</body>
+</html>

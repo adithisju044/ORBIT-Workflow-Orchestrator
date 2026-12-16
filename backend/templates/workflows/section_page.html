@@ -1,0 +1,291 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT | {{ page_title }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .page-header {
+            margin: 35px 0;
+        }
+
+        .page-header p {
+            color: #777;
+            margin-top: 8px;
+        }
+
+        .content-card {
+            background: white;
+            border: 1px solid #e7e0e6;
+            padding: 26px;
+            margin-bottom: 22px;
+        }
+
+        .content-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            padding: 18px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .content-row:last-child {
+            border-bottom: none;
+        }
+
+        .content-row h3 {
+            margin-bottom: 7px;
+        }
+
+        .muted {
+            color: #777;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            background: #e6dff3;
+            color: #59445e;
+            font-size: 12px;
+        }
+
+        .view-link {
+            color: #76536f;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .detail-item {
+            padding: 18px;
+            background: #f7f3f8;
+        }
+
+        .detail-item span {
+            display: block;
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #777;
+        }
+
+        .empty-state h3 {
+            color: #59445e;
+            margin-bottom: 10px;
+        }
+
+        @media(max-width: 700px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    {% include "partials/sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <span class="breadcrumb">
+                WORKSPACE / {{ page_title|upper }}
+            </span>
+            <a href="/admin/" class="admin-link">Admin</a>
+        </header>
+
+        <section class="page-header">
+            <p class="eyebrow">ORBIT WORKSPACE</p>
+            <h1>{{ page_title }}</h1>
+            <p>{{ page_description }}</p>
+        </section>
+
+        {% if section == "tasks" %}
+
+            <section class="content-card">
+                <h2>Recorded task actions</h2>
+                <p class="muted">
+                    These are task actions recorded by workflow executions.
+                    They are not yet independently assigned or completed tasks.
+                </p>
+
+                {% for item in items %}
+                    <div class="content-row">
+                        <div>
+                            <h3>{{ item.step_name }}</h3>
+                            <p class="muted">
+                                {{ item.execution.workflow.name }}
+                                · Execution #{{ item.execution.pk }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <span class="status">
+                                {{ item.get_status_display }}
+                            </span>
+                            <p style="margin-top:10px;">
+                                <a class="view-link"
+                                   href="{% url 'workflows:execution_detail' item.execution.pk %}">
+                                    View execution →
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">
+                        <h3>No task actions yet</h3>
+                        <p>Task actions will appear here when workflows record them.</p>
+                    </div>
+                {% endfor %}
+            </section>
+
+        {% elif section == "executions" %}
+
+            <section class="content-card">
+                <h2>Workflow execution history</h2>
+
+                {% for item in items %}
+                    <div class="content-row">
+                        <div>
+                            <h3>{{ item.workflow.name }}</h3>
+                            <p class="muted">
+                                Execution #{{ item.pk }}
+                                · {{ item.created_at|date:"d M Y, h:i A" }}
+                            </p>
+                            <p class="muted">
+                                Initiated by:
+                                {{ item.initiated_by.username|default:"Unknown" }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <span class="status">
+                                {{ item.get_status_display }}
+                            </span>
+                            <p style="margin-top:10px;">
+                                <a class="view-link"
+                                   href="{% url 'workflows:execution_detail' item.pk %}">
+                                    View details →
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">
+                        <h3>No executions found</h3>
+                        <p>Run a workflow to see its execution history here.</p>
+                    </div>
+                {% endfor %}
+            </section>
+
+        {% elif section == "team" %}
+
+            <section class="content-card">
+                <h2>Active workspace members</h2>
+
+                {% for item in items %}
+                    <div class="content-row">
+                        <div>
+                            <h3>{{ item.username|title }}</h3>
+                            <p class="muted">
+                                {{ item.email|default:"No email provided" }}
+                            </p>
+                        </div>
+
+                        <span class="status">
+                            {% if item.is_superuser %}
+                                Administrator
+                            {% elif item.is_staff %}
+                                Staff member
+                            {% else %}
+                                Workspace member
+                            {% endif %}
+                        </span>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">
+                        <h3>No active members</h3>
+                    </div>
+                {% endfor %}
+            </section>
+
+        {% elif section == "settings" %}
+
+            <section class="content-card">
+                <h2>Account information</h2>
+
+                <div class="detail-grid" style="margin-top:22px;">
+                    <div class="detail-item">
+                        <span>Username</span>
+                        <strong>{{ request.user.username }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Email address</span>
+                        <strong>{{ request.user.email|default:"Not provided" }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Account status</span>
+                        <strong>
+                            {% if request.user.is_active %}
+                                Active
+                            {% else %}
+                                Inactive
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Account type</span>
+                        <strong>
+                            {% if request.user.is_superuser %}
+                                Administrator
+                            {% elif request.user.is_staff %}
+                                Staff member
+                            {% else %}
+                                Workspace member
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+
+                <p class="muted" style="margin-top:22px;">
+                    Profile editing and application preferences can be added
+                    in a future settings module.
+                </p>
+            </section>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+</body>
+</html>
